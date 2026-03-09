@@ -16,6 +16,7 @@ import com.foroHub.Api.Repository.TopicoRepository;
 import com.foroHub.Api.Repository.UsuarioRepository;
 import com.foroHub.Api.dto.DatosRegistroTopico;
 import com.foroHub.Api.dto.DatosActualizarTopico;
+import com.foroHub.Api.dto.DatosListarTopicos;
 
 @Service
 public class TopicoService {
@@ -54,12 +55,15 @@ public class TopicoService {
         return topicoRepository.save(topico);
     }
 
-    public List<Topico> listar(){
-        return topicoRepository.findAll();
+    public List<DatosListarTopicos> listar(){
+        List <DatosListarTopicos> topicos = topicoRepository.findAll().stream()
+                .map(DatosListarTopicos::new).toList();
+        return topicos;
     }
 
-    public Topico obtenerPorId(Long id) {
+    public DatosListarTopicos obtenerPorId(Long id) {
         return topicoRepository.findById(id)
+                .map(DatosListarTopicos::new)
                 .orElseThrow(() -> new RuntimeException("Tópico no encontrado"));
     }
 
@@ -71,9 +75,7 @@ public class TopicoService {
 
         Topico topico = topicoOptional.get();
 
-        topico.setTitulo(datos.titulo());
-        topico.setMensaje(datos.mensaje());
-        topico.setStatus(datos.status());
+        topico.actualizarDatos(datos);
 
         topicoRepository.save(topico);
 
@@ -81,6 +83,17 @@ public class TopicoService {
     }
 
     return ResponseEntity.notFound().build();
+    }
+
+    public void eliminar(Long id) {
+        Optional<Topico> topico = topicoRepository.findById(id);
+
+        if(topico.isPresent()){
+            Topico topicoEliminar = topico.get();
+            topicoEliminar.setActivo(false);
+            topicoRepository.save(topicoEliminar);
+            System.out.println("Tópico con ID " + id + " eliminado lógicamente.");
+        }
     }
 }
 

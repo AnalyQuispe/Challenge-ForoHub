@@ -9,9 +9,13 @@ import jakarta.persistence.Table;
 import jakarta.persistence.Id;
 import jakarta.persistence.Entity;
 
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.core.GrantedAuthority;
+import java.util.Collection;
+
 @Entity
 @Table(name = "usuarios")
-public class Usuario {
+public class Usuario implements UserDetails{
     
      @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -39,4 +43,20 @@ public class Usuario {
     public String getCorreoElectronico() {
         return correoElectronico;
     }
+
+    @Override
+    public String getUsername() {
+        return correoElectronico;
+    }
+        
+    @Override
+    public String getPassword() {
+        return contrasena;
+    }
+
+    @Override
+    public Collection<? extends GrantedAuthority> getAuthorities() {
+        return List.of();
+    }
+
 }
